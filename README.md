@@ -1,15 +1,31 @@
 # Office Attendance System
 
-QR-based attendance app for a single office. Employees check in/out on their phones (PWA) or a shared kiosk; admins manage employees, shifts, holidays, leave, and monthly payroll. All business logic runs in **Asia/Dhaka** time (no DST); every date key is a `YYYY-MM-DD` string.
+QR-code attendance and payroll for a single office: staff check in on their phones at the entrance, and admins get shifts, leave and a monthly payroll sheet without spreadsheets.
+
+**Live:** [attendance-app-six-fawn.vercel.app](https://attendance-app-six-fawn.vercel.app) (staff-only login)
+
+## The problem
+
+Paper registers and shared sign-in devices are easy to fake: anyone can sign in for a colleague, from anywhere. This app makes a check-in prove the person is at the office, by combining a short-lived signed QR code, an admin-approved phone, a geofence and the phone's own fingerprint sensor. Those check-ins then become present, late, half-day and absent records and a payroll sheet automatically.
+
+## Features
+
+- Check in/out by scanning a rotating QR code (or a printed fixed code) from the employee's phone (installable PWA) or a shared kiosk
+- Anti-buddy-punching: single-use signed QR tokens (~45s), approved devices, office geofence and an optional WebAuthn fingerprint check
+- Shifts (including overnight shifts), holidays, weekly offs, and leave with balances and approvals
+- Daily status engine for present / late / half-day / absent, backfilled by a nightly cron
+- Monthly payroll sheet with configurable deduction rules, CSV export and month closing
+- Append-only audit log, enforced at the database level by a least-privilege user
+- Pure, tested domain engine (status rules, biometric policy, password hashing)
 
 ## Stack
 
-- Next.js (App Router, React 19) + HeroUI + Tailwind v4
+- Next.js 16 (App Router, React 19) + HeroUI + Tailwind v4
 - MongoDB via the typed singleton in `src/lib/mongo.ts` (no ORM)
 - better-auth (email + password; employees self-register at `/register` with an active employee email, or an admin creates/resets a login)
 - Deployable to Vercel; `vercel.json` schedules the daily cron
 
-The domain engine (`src/attend/`) is pure TypeScript with no framework imports so it can run under plain Node type-stripping for tests.
+The domain engine (`src/attend/`) is pure TypeScript with no framework imports so it can run under plain Node type-stripping for tests. All business logic runs in **Asia/Dhaka** time (no DST); every date key is a `YYYY-MM-DD` string.
 
 ## Setup
 
